@@ -6,6 +6,9 @@ on:
     paths:
       - 'collections/**'
       - '.github/workflows/newman.yml'
+  schedule:
+    # Weekly regression: every Monday at 07:00 UTC
+    - cron: '0 7 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -60,10 +63,22 @@ jobs:
           name: newman-results
           path: report
 
+      - name: Prepare site root
+        run: |
+          mkdir -p site
+          if [ -f report/reports/index.html ]; then
+            cp report/reports/index.html site/index.html
+          else
+            echo '<h1>Newman report was not generated</h1>' > site/index.html
+          fi
+          if [ -f report/results/newman-results.json ]; then
+            cp report/results/newman-results.json site/
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: report
+          path: site
 
       - name: Deploy to GitHub Pages
         id: deployment
