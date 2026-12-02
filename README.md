@@ -32,8 +32,14 @@ Newman on every push to `main` that touches the collection or the workflow, on a
 schedule (gated by Jira tickets labeled `api-testing` in status **Ready for QA**), and
 manually via `workflow_dispatch` (with an optional `jira_gate` flag).
 
-Newman writes a JSON result to `results/` and an `htmlextra` HTML report that is uploaded
-as a workflow artifact and published to GitHub Pages.
+Newman writes a JSON result to `results/` and an `htmlextra` HTML report
+(`reports/index.html`) that is uploaded as a workflow artifact and published to
+GitHub Pages at a permanent URL:
+
+**https://bidiukdenis.github.io/ai-api-testing/**
+
+The Pages deployment runs on pushes to `main` and manual runs on the `main` branch —
+even when assertions fail, so the latest report is always available.
 
 ## Secrets (for the Jira-gated scheduled run)
 

@@ -8,6 +8,9 @@ on:
       - '.github/workflows/newman.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   newman:
     runs-on: ubuntu-latest
@@ -20,19 +23,48 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Newman
-        run: npm install -g newman@6
+      - name: Install Newman and reporters
+        run: npm install -g newman@6 newman-reporter-htmlextra
 
       - name: Run Petstore collection
         run: >
           newman run collections/petstore-collection.json
-          --reporters cli,json
+          --reporters cli,json,htmlextra
           --reporter-json-export results/newman-results.json
+          --reporter-htmlextra-export reports/index.html
 
-      - name: Upload JSON results
+      - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: newman-results
-          path: results/newman-results.json
+          path: |
+            results/newman-results.json
+            reports/index.html
           if-no-files-found: warn
+
+  publish-report:
+    needs: newman
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download report artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: newman-results
+          path: report
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
