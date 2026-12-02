@@ -29,8 +29,8 @@ npx newman run collections/petstore-collection.json
 
 The GitHub Actions workflow `.github/workflows/newman.yml` runs the collection with
 Newman on every push to `main` that touches the collection or the workflow, on a weekly
-schedule (gated by Jira tickets labeled `api-testing` in status **Ready for QA**), and
-manually via `workflow_dispatch` (with an optional `jira_gate` flag).
+schedule (every Monday at 07:00 UTC, `cron: '0 7 * * 1'`), and manually via
+`workflow_dispatch`.
 
 Newman writes a JSON result to `results/` and an `htmlextra` HTML report
 (`reports/index.html`) that is uploaded as a workflow artifact and published to
@@ -41,9 +41,4 @@ GitHub Pages at a permanent URL:
 The Pages deployment runs on pushes to `main` and manual runs on the `main` branch —
 even when assertions fail, so the latest report is always available.
 
-## Secrets (for the Jira-gated scheduled run)
-
-| Secret           | Value                                                        |
-|------------------|--------------------------------------------------------------|
-| `JIRA_EMAIL`     | The email used to sign in to Atlassian                       |
-| `JIRA_API_TOKEN` | API token created at https://id.atlassian.com (Create API token) |
+No secrets are required — the workflow uses only the built-in `GITHUB_TOKEN`.
