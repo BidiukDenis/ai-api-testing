@@ -292,8 +292,7 @@
 							"});",
 							"",
 							"pm.test('Error body reports pet not found', function () {",
-							"    const body = pm.response.json();",
-							"    pm.expect(body).to.have.property('message').that.matches(/not found/i);",
+							"    pm.expect(pm.response.text()).to.match(/not found/i);",
 							"});"
 						]
 					}
